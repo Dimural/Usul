@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Usul MVP</title>
+    <style>
+      :root {
+        --bg: #0b0f14;
+        --bg-panel: #121821;
+        --bg-panel-2: #182231;
+        --text: #f2f5f8;
+        --text-muted: #9eb0c3;
+        --accent: #36c2a0;
+        --border: #263445;
+        --danger: #ff6b6b;
+        --ok: #4ade80;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "IBM Plex Sans", "Segoe UI", Tahoma, sans-serif;
+        background: radial-gradient(circle at 15% -20%, #1f2f46, #0b0f14 48%), #0b0f14;
+        color: var(--text);
+      }
+
+      .wrap {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+        display: grid;
+        gap: 16px;
+      }
+
+      .panel {
+        background: linear-gradient(180deg, var(--bg-panel), var(--bg-panel-2));
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px;
+      }
+
+      h1,
+      h2,
+      h3 {
+        margin: 0 0 10px;
+      }
+
+      h1 {
+        font-size: 1.6rem;
+      }
+
+      h2 {
+        font-size: 1.1rem;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 12px;
+      }
+
+      input,
+      select,
+      textarea,
+      button {
+        width: 100%;
+        padding: 10px;
+        margin: 6px 0;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: #0d141e;
+        color: var(--text);
+      }
+
+      textarea {
+        min-height: 110px;
+        resize: vertical;
+      }
+
+      button {
+        cursor: pointer;
+        background: #1c2a3b;
+      }
+
+      button.primary {
+        background: var(--accent);
+        color: #032a22;
+        border-color: #49d7b5;
+        font-weight: 700;
+      }
+
+      .muted {
+        color: var(--text-muted);
+      }
+
+      .list {
+        display: grid;
+        gap: 8px;
+        max-height: 360px;
+        overflow: auto;
+      }
+
+      .problem-item {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px;
+        background: rgba(0, 0, 0, 0.2);
+      }
+
+      .problem-item strong {
+        display: block;
+      }
+
+      .problem-item .meta {
+        color: var(--text-muted);
+        font-size: 0.85rem;
+      }
+
+      .problem-item button {
+        margin-top: 8px;
+      }
+
+      .status-ok {
+        color: var(--ok);
+      }
+
+      .status-bad {
+        color: var(--danger);
+      }
+
+      .heatmap {
+        display: grid;
+        grid-template-columns: repeat(30, minmax(8px, 1fr));
+        gap: 3px;
+      }
+
+      .cell {
+        height: 10px;
+        border-radius: 2px;
+        background: #1a232e;
+      }
+
+      .c1 {
+        background: #184a3b;
+      }
+
+      .c2 {
+        background: #1f7259;
+      }
+
+      .c3 {
+        background: #2ea97f;
+      }
+
+      .c4 {
+        background: #4be1ad;
+      }
+
+      pre {
+        white-space: pre-wrap;
+        font-family: "IBM Plex Mono", Menlo, monospace;
+        margin: 0;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th,
+      td {
+        border-bottom: 1px solid var(--border);
+        padding: 8px;
+        text-align: left;
+      }
+
+      @media (max-width: 900px) {
+        .grid-2,
+        .grid-3 {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <section class="panel">
+        <h1>Usul MVP</h1>
+        <div class="muted">Solve problems. Build knowledge. Track mastery.</div>
+        <div id="authState" class="muted" style="margin-top: 8px">Not logged in.</div>
+      </section>
+
+      <section class="panel grid-2">
+        <div>
+          <h2>Register</h2>
+          <input id="regDisplay" placeholder="Display name" />
+          <input id="regEmail" placeholder="Email" />
+          <input id="regPass" type="password" placeholder="Password" />
+          <button class="primary" id="registerBtn">Create account</button>
+        </div>
+        <div>
+          <h2>Login</h2>
+          <input id="loginEmail" placeholder="Email" />
+          <input id="loginPass" type="password" placeholder="Password" />
+          <button class="primary" id="loginBtn">Login</button>
+        </div>
+      </section>
+
+      <section class="panel grid-2">
+        <div>
+          <h2>Problem Filters</h2>
+          <select id="difficultyFilter">
+            <option value="">All difficulty</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+          <input id="tagFilter" placeholder="Tag (e.g. Fiqh)" />
+          <select id="statusFilter">
+            <option value="">Any status</option>
+            <option value="solved">Solved</option>
+            <option value="unsolved">Unsolved</option>
+          </select>
+          <button id="loadProblemsBtn">Load problems</button>
+          <div id="problemList" class="list"></div>
+        </div>
+
+        <div>
+          <h2 id="problemTitle">Problem detail</h2>
+          <div id="problemMeta" class="muted">Select a problem to start.</div>
+          <pre id="problemBody"></pre>
+
+          <h3 style="margin-top: 12px">Submit Answer</h3>
+          <textarea id="answerInput" placeholder="Write your answer..."></textarea>
+          <button class="primary" id="submitBtn">Submit</button>
+          <div id="submitResult" class="muted"></div>
+
+          <h3 style="margin-top: 12px">Editorial</h3>
+          <button id="loadEditorialBtn">Load editorial (unlocked after solve)</button>
+          <pre id="editorialBox" class="muted"></pre>
+
+          <h3 style="margin-top: 12px">Recent Submissions</h3>
+          <button id="loadSubmissionsBtn">Refresh submissions</button>
+          <div id="submissionsBox" class="list"></div>
+        </div>
+      </section>
+
+      <section class="panel grid-3">
+        <div>
+          <h2>My Profile</h2>
+          <button id="loadProfileBtn">Load profile</button>
+          <pre id="profileBox" class="muted"></pre>
+        </div>
+        <div>
+          <h2>Heatmap (Last 30 days)</h2>
+          <button id="loadHeatmapBtn">Load heatmap</button>
+          <div id="heatmap" class="heatmap"></div>
+        </div>
+        <div>
+          <h2>Leaderboard</h2>
+          <button id="loadLeaderboardBtn">Load leaderboard</button>
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>User</th>
+                <th>Score</th>
+                <th>Solved</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      const API = "/api/v1";
+      let token = localStorage.getItem("usul_token") || "";
+      let me = JSON.parse(localStorage.getItem("usul_user") || "null");
+      let currentProblemSlug = "";
+
+      function authHeaders() {
+        return token ? { Authorization: `Bearer ${token}` } : {};
+      }
+
+      function setAuthState() {
+        const el = document.getElementById("authState");
+        el.textContent = me ? `Logged in as ${me.display_name} (@${me.handle})` : "Not logged in.";
+      }
+
+      function extractErrorMessage(data) {
+        if (!data) return "Request failed";
+        if (typeof data.detail === "string") return data.detail;
+        if (Array.isArray(data.detail)) {
+          return data.detail
+            .map((item) => {
+              const loc = Array.isArray(item.loc) ? item.loc.join(".") : "field";
+              return `${loc}: ${item.msg}`;
+            })
+            .join(" | ");
+        }
+        return "Request failed";
+      }
+
+      async function parseResponse(res) {
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(extractErrorMessage(data));
+        }
+        return data;
+      }
+
+      async function register() {
+        const payload = {
+          display_name: document.getElementById("regDisplay").value.trim(),
+          email: document.getElementById("regEmail").value.trim(),
+          password: document.getElementById("regPass").value,
+        };
+        const res = await fetch(`${API}/auth/register`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await parseResponse(res);
+        token = data.access_token;
+        me = data.user;
+        localStorage.setItem("usul_token", token);
+        localStorage.setItem("usul_user", JSON.stringify(me));
+        setAuthState();
+      }
+
+      async function login() {
+        const payload = {
+          email: document.getElementById("loginEmail").value.trim(),
+          password: document.getElementById("loginPass").value,
+        };
+        const res = await fetch(`${API}/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await parseResponse(res);
+        token = data.access_token;
+        me = data.user;
+        localStorage.setItem("usul_token", token);
+        localStorage.setItem("usul_user", JSON.stringify(me));
+        setAuthState();
+      }
+
+      async function loadProblems() {
+        const q = new URLSearchParams();
+        const difficulty = document.getElementById("difficultyFilter").value;
+        const tag = document.getElementById("tagFilter").value.trim();
+        const status = document.getElementById("statusFilter").value;
+
+        if (difficulty) q.set("difficulty", difficulty);
+        if (tag) q.set("tag", tag);
+        if (status) q.set("status", status);
+
+        const res = await fetch(`${API}/problems?${q.toString()}`, {
+          headers: { ...authHeaders() },
+        });
+        const data = await parseResponse(res);
+
+        const list = document.getElementById("problemList");
+        list.innerHTML = "";
+
+        for (const p of data) {
+          const item = document.createElement("div");
+          item.className = "problem-item";
+          item.innerHTML = `
+            <strong>${p.title}</strong>
+            <div class="meta">${p.difficulty.toUpperCase()} | ${p.tags.join(", ")} | ${p.solved ? "Solved" : "Unsolved"}</div>
+            <button data-slug="${p.slug}">Open</button>
+          `;
+          item.querySelector("button").addEventListener("click", () => openProblem(p.slug));
+          list.appendChild(item);
+        }
+      }
+
+      async function openProblem(slug) {
+        const res = await fetch(`${API}/problems/${slug}`, { headers: { ...authHeaders() } });
+        const p = await parseResponse(res);
+        currentProblemSlug = p.slug;
+
+        document.getElementById("problemTitle").textContent = p.title;
+        document.getElementById("problemMeta").textContent = `${p.difficulty.toUpperCase()} | ${p.tags.join(", ")}`;
+        document.getElementById("problemBody").textContent = [
+          "Description:",
+          p.description_markdown,
+          "",
+          "Constraints:",
+          p.constraints_markdown,
+          "",
+          "Input:",
+          p.input_format,
+          "",
+          "Output:",
+          p.output_format,
+        ].join("\n");
+        document.getElementById("submitResult").textContent = "";
+        document.getElementById("editorialBox").textContent = "";
+        document.getElementById("submissionsBox").innerHTML = "";
+      }
+
+      async function submitAnswer() {
+        if (!currentProblemSlug) throw new Error("Open a problem first.");
+        const answer = document.getElementById("answerInput").value;
+        const res = await fetch(`${API}/problems/${currentProblemSlug}/submit`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...authHeaders() },
+          body: JSON.stringify({ answer }),
+        });
+        const data = await parseResponse(res);
+
+        const el = document.getElementById("submitResult");
+        el.className = data.status === "accepted" ? "status-ok" : "status-bad";
+        el.textContent = `${data.status.toUpperCase()} | ${data.feedback} | first_solve=${data.first_solve}`;
+      }
+
+      async function loadEditorial() {
+        if (!currentProblemSlug) throw new Error("Open a problem first.");
+        const res = await fetch(`${API}/problems/${currentProblemSlug}/editorial`, { headers: { ...authHeaders() } });
+        const data = await parseResponse(res);
+        document.getElementById("editorialBox").textContent = data.editorial_markdown;
+      }
+
+      async function loadSubmissions() {
+        if (!currentProblemSlug) throw new Error("Open a problem first.");
+        const res = await fetch(`${API}/problems/${currentProblemSlug}/submissions?limit=10`, {
+          headers: { ...authHeaders() },
+        });
+        const data = await parseResponse(res);
+        const box = document.getElementById("submissionsBox");
+        box.innerHTML = "";
+        for (const s of data) {
+          const item = document.createElement("div");
+          item.className = "problem-item";
+          item.innerHTML = `<div class="meta">${s.submitted_at}</div><strong>${s.status}</strong><div>${s.feedback}</div>`;
+          box.appendChild(item);
+        }
+      }
+
+      async function loadProfile() {
+        if (!me) throw new Error("Login required.");
+        const res = await fetch(`${API}/users/${me.handle}`, { headers: { ...authHeaders() } });
+        const data = await parseResponse(res);
+        document.getElementById("profileBox").textContent = JSON.stringify(data, null, 2);
+      }
+
+      async function loadHeatmap() {
+        if (!me) throw new Error("Login required.");
+        const res = await fetch(`${API}/users/${me.handle}/heatmap?days=30`, { headers: { ...authHeaders() } });
+        const data = await parseResponse(res);
+        const box = document.getElementById("heatmap");
+        box.innerHTML = "";
+
+        for (const day of data) {
+          const cell = document.createElement("div");
+          let cls = "cell";
+          if (day.count >= 4) cls += " c4";
+          else if (day.count === 3) cls += " c3";
+          else if (day.count === 2) cls += " c2";
+          else if (day.count === 1) cls += " c1";
+          cell.className = cls;
+          cell.title = `${day.date}: ${day.count}`;
+          box.appendChild(cell);
+        }
+      }
+
+      async function loadLeaderboard() {
+        const res = await fetch(`${API}/leaderboard?period=all&limit=20`, { headers: { ...authHeaders() } });
+        const data = await parseResponse(res);
+        const body = document.getElementById("leaderboardBody");
+        body.innerHTML = "";
+        for (const row of data) {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td>${row.rank}</td><td>@${row.handle}</td><td>${row.rank_score}</td><td>${row.solved_total}</td>`;
+          body.appendChild(tr);
+        }
+      }
+
+      function wire() {
+        document.getElementById("registerBtn").addEventListener("click", () => run(register));
+        document.getElementById("loginBtn").addEventListener("click", () => run(login));
+        document.getElementById("loadProblemsBtn").addEventListener("click", () => run(loadProblems));
+        document.getElementById("submitBtn").addEventListener("click", () => run(submitAnswer));
+        document.getElementById("loadEditorialBtn").addEventListener("click", () => run(loadEditorial));
+        document.getElementById("loadSubmissionsBtn").addEventListener("click", () => run(loadSubmissions));
+        document.getElementById("loadProfileBtn").addEventListener("click", () => run(loadProfile));
+        document.getElementById("loadHeatmapBtn").addEventListener("click", () => run(loadHeatmap));
+        document.getElementById("loadLeaderboardBtn").addEventListener("click", () => run(loadLeaderboard));
+      }
+
+      async function run(fn) {
+        try {
+          await fn();
+        } catch (err) {
+          alert(err.message || String(err));
+        }
+      }
+
+      setAuthState();
+      wire();
+      run(loadProblems);
+      run(loadLeaderboard);
+    </script>
+  </body>
+</html>
