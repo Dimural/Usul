@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi import HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -47,4 +48,11 @@ app.mount("/static", StaticFiles(directory=static_dir), name="static")
 
 @app.get("/")
 def serve_index() -> FileResponse:
+    return FileResponse(static_dir / "index.html")
+
+
+@app.get("/{frontend_path:path}")
+def serve_frontend(frontend_path: str) -> FileResponse:
+    if frontend_path.startswith("api/") or frontend_path.startswith("static/"):
+        raise HTTPException(status_code=404, detail="Not found")
     return FileResponse(static_dir / "index.html")

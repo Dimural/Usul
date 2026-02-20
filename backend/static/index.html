@@ -3,130 +3,320 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Usul MVP</title>
+    <title>Usul</title>
     <style>
+      @import url("https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=IBM+Plex+Mono:wght@400;500&display=swap");
+
       :root {
-        --bg: #0b0f14;
-        --bg-panel: #121821;
-        --bg-panel-2: #182231;
-        --text: #f2f5f8;
-        --text-muted: #9eb0c3;
-        --accent: #36c2a0;
-        --border: #263445;
-        --danger: #ff6b6b;
-        --ok: #4ade80;
+        --bg: #070b11;
+        --panel: #0f1622;
+        --panel-2: #131c2a;
+        --line: rgba(180, 198, 220, 0.24);
+        --line-strong: rgba(180, 198, 220, 0.42);
+        --text: #f2f5fa;
+        --muted: #95a7bf;
+        --accent: #d8bc84;
+        --accent-2: #43c5a7;
+        --danger: #ff7c8e;
+        --ok: #43c5a7;
+        --shadow: 0 18px 46px rgba(2, 5, 10, 0.5);
       }
 
       * {
         box-sizing: border-box;
       }
 
+      html,
       body {
         margin: 0;
-        font-family: "IBM Plex Sans", "Segoe UI", Tahoma, sans-serif;
-        background: radial-gradient(circle at 15% -20%, #1f2f46, #0b0f14 48%), #0b0f14;
+        min-height: 100%;
+        background:
+          radial-gradient(1000px 620px at 8% -20%, rgba(67, 197, 167, 0.14), transparent 70%),
+          radial-gradient(900px 650px at 95% -30%, rgba(216, 188, 132, 0.16), transparent 70%),
+          var(--bg);
         color: var(--text);
+        font-family: "Sora", sans-serif;
       }
 
-      .wrap {
-        max-width: 1200px;
+      a,
+      button {
+        font-family: inherit;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .top-nav {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        backdrop-filter: blur(9px);
+        background: rgba(7, 11, 17, 0.72);
+        border-bottom: 1px solid rgba(180, 198, 220, 0.12);
+      }
+
+      .top-nav-inner {
+        width: min(1220px, calc(100% - 24px));
         margin: 0 auto;
-        padding: 20px;
+        padding: 12px 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .brand-mini {
+        font-family: "Playfair Display", serif;
+        letter-spacing: 0.5px;
+        font-size: 1.35rem;
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .nav-btn {
+        border: 1px solid var(--line);
+        background: rgba(15, 22, 34, 0.72);
+        color: var(--text);
+        border-radius: 999px;
+        padding: 7px 12px;
+        cursor: pointer;
+        font-size: 0.83rem;
+      }
+
+      .nav-btn:hover {
+        border-color: var(--line-strong);
+      }
+
+      .container {
+        width: min(1220px, calc(100% - 24px));
+        margin: 0 auto;
+      }
+
+      .view {
+        min-height: calc(100vh - 58px);
+      }
+
+      .hero {
+        min-height: calc(100vh - 58px);
         display: grid;
+        align-content: center;
+        justify-items: center;
+        text-align: center;
         gap: 16px;
       }
 
-      .panel {
-        background: linear-gradient(180deg, var(--bg-panel), var(--bg-panel-2));
-        border: 1px solid var(--border);
+      .wordmark-wrap {
+        width: min(540px, 92vw);
+        overflow: hidden;
+      }
+
+      .wordmark {
+        margin: 0;
+        font-family: "Playfair Display", serif;
+        font-size: clamp(3.2rem, 12vw, 7.4rem);
+        letter-spacing: 0.14em;
+        white-space: nowrap;
+        width: 0;
+        overflow: hidden;
+        border-right: 2px solid rgba(216, 188, 132, 0.9);
+        animation: reveal 2.2s steps(20, end) forwards, caret 0.85s step-end infinite;
+      }
+
+      .hero-sub {
+        color: var(--muted);
+        max-width: 620px;
+        line-height: 1.65;
+      }
+
+      .scroll-note {
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 8px 14px;
+        color: var(--muted);
+        font-size: 0.84rem;
+      }
+
+      .about {
+        padding: 70px 0 90px;
+      }
+
+      .about-card {
+        border: 1px solid var(--line);
+        background: linear-gradient(155deg, rgba(15, 22, 34, 0.9), rgba(19, 28, 42, 0.88));
+        border-radius: 18px;
+        padding: clamp(20px, 4vw, 44px);
+        box-shadow: var(--shadow);
+        opacity: 0;
+        transform: translateY(18px);
+        transition: opacity 500ms ease, transform 500ms ease;
+      }
+
+      .about-card.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .about-card h2 {
+        margin: 0;
+        font-family: "Playfair Display", serif;
+        font-size: clamp(1.7rem, 3vw, 2.5rem);
+      }
+
+      .about-card p {
+        margin: 14px 0 0;
+        color: var(--muted);
+        line-height: 1.75;
+        max-width: 880px;
+      }
+
+      .cta-row {
+        margin-top: 24px;
+      }
+
+      .primary-btn,
+      .secondary-btn {
         border-radius: 12px;
-        padding: 14px;
+        padding: 11px 16px;
+        border: 1px solid var(--line);
+        cursor: pointer;
       }
 
-      h1,
-      h2,
-      h3 {
-        margin: 0 0 10px;
+      .primary-btn {
+        border-color: rgba(216, 188, 132, 0.62);
+        background: linear-gradient(90deg, #d8bc84, #e9d5a8);
+        color: #0b0f16;
+        font-weight: 600;
       }
 
-      h1 {
-        font-size: 1.6rem;
+      .secondary-btn {
+        background: linear-gradient(90deg, rgba(67, 197, 167, 0.18), rgba(67, 197, 167, 0.06));
+        color: var(--text);
       }
 
-      h2 {
-        font-size: 1.1rem;
-      }
-
-      .grid-2 {
+      .auth-wrap {
         display: grid;
+        gap: 16px;
         grid-template-columns: 1fr 1fr;
-        gap: 12px;
+        padding: 42px 0;
       }
 
-      .grid-3 {
-        display: grid;
-        grid-template-columns: 1fr 1fr 1fr;
-        gap: 12px;
+      .card {
+        border: 1px solid var(--line);
+        background: linear-gradient(165deg, rgba(16, 23, 35, 0.92), rgba(20, 28, 40, 0.9));
+        border-radius: 16px;
+        padding: 16px;
+        box-shadow: var(--shadow);
+      }
+
+      .card h2,
+      .card h3 {
+        margin: 0 0 12px;
+      }
+
+      .muted {
+        color: var(--muted);
       }
 
       input,
       select,
-      textarea,
-      button {
+      textarea {
         width: 100%;
+        margin: 7px 0;
         padding: 10px;
-        margin: 6px 0;
-        border-radius: 8px;
-        border: 1px solid var(--border);
-        background: #0d141e;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: rgba(8, 12, 20, 0.84);
         color: var(--text);
+        font-family: inherit;
       }
 
       textarea {
-        min-height: 110px;
+        min-height: 116px;
         resize: vertical;
       }
 
-      button {
-        cursor: pointer;
-        background: #1c2a3b;
+      input:focus,
+      select:focus,
+      textarea:focus {
+        outline: none;
+        border-color: rgba(216, 188, 132, 0.74);
+        box-shadow: 0 0 0 3px rgba(216, 188, 132, 0.18);
       }
 
-      button.primary {
-        background: var(--accent);
-        color: #032a22;
-        border-color: #49d7b5;
-        font-weight: 700;
+      .dash-head {
+        margin-top: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
       }
 
-      .muted {
-        color: var(--text-muted);
+      .dash-layout {
+        margin: 14px 0 24px;
+        display: grid;
+        grid-template-columns: 340px minmax(0, 1fr);
+        gap: 16px;
       }
 
-      .list {
+      .panel {
+        border: 1px solid var(--line);
+        background: linear-gradient(160deg, rgba(16, 23, 35, 0.92), rgba(20, 28, 40, 0.9));
+        border-radius: 16px;
+        padding: 14px;
+      }
+
+      .panel-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .problem-list,
+      .sub-list,
+      .badges-list {
         display: grid;
         gap: 8px;
-        max-height: 360px;
+        max-height: 430px;
         overflow: auto;
+        margin-top: 10px;
+        padding-right: 3px;
       }
 
-      .problem-item {
-        border: 1px solid var(--border);
-        border-radius: 8px;
+      .problem-item,
+      .sub-item,
+      .badge-item {
+        border: 1px solid var(--line);
+        border-radius: 10px;
         padding: 10px;
-        background: rgba(0, 0, 0, 0.2);
+        background: rgba(11, 17, 27, 0.75);
       }
 
       .problem-item strong {
         display: block;
       }
 
-      .problem-item .meta {
-        color: var(--text-muted);
-        font-size: 0.85rem;
+      .mono {
+        font-family: "IBM Plex Mono", monospace;
       }
 
-      .problem-item button {
+      pre {
+        margin: 0;
+        border: 1px solid var(--line);
+        background: rgba(6, 10, 16, 0.78);
+        border-radius: 10px;
+        padding: 10px;
+        white-space: pre-wrap;
+        line-height: 1.5;
+      }
+
+      #submitResult {
+        font-weight: 600;
         margin-top: 8px;
       }
 
@@ -138,137 +328,278 @@
         color: var(--danger);
       }
 
+      .profile-head {
+        margin-top: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .stats {
+        margin: 14px 0;
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .stat {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: rgba(11, 17, 27, 0.8);
+        padding: 12px;
+      }
+
+      .stat .label {
+        font-size: 0.78rem;
+        color: var(--muted);
+      }
+
+      .stat .value {
+        margin-top: 4px;
+        font-size: 1.22rem;
+        font-weight: 600;
+      }
+
+      .profile-layout {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: 1.1fr 1fr;
+      }
+
       .heatmap {
         display: grid;
-        grid-template-columns: repeat(30, minmax(8px, 1fr));
-        gap: 3px;
+        grid-template-columns: repeat(15, minmax(9px, 1fr));
+        gap: 4px;
       }
 
       .cell {
         height: 10px;
         border-radius: 2px;
-        background: #1a232e;
+        background: #253346;
       }
 
       .c1 {
-        background: #184a3b;
+        background: #2f6f5d;
       }
 
       .c2 {
-        background: #1f7259;
+        background: #3ea88d;
       }
 
       .c3 {
-        background: #2ea97f;
+        background: #48ceb0;
       }
 
       .c4 {
-        background: #4be1ad;
-      }
-
-      pre {
-        white-space: pre-wrap;
-        font-family: "IBM Plex Mono", Menlo, monospace;
-        margin: 0;
+        background: #71f0d4;
       }
 
       table {
         width: 100%;
         border-collapse: collapse;
+        margin-top: 8px;
       }
 
       th,
       td {
-        border-bottom: 1px solid var(--border);
-        padding: 8px;
         text-align: left;
+        padding: 8px 6px;
+        border-bottom: 1px solid var(--line);
       }
 
-      @media (max-width: 900px) {
-        .grid-2,
-        .grid-3 {
+      th {
+        color: var(--muted);
+        font-size: 0.84rem;
+      }
+
+      #toast {
+        position: fixed;
+        right: 18px;
+        bottom: 18px;
+        background: rgba(12, 18, 30, 0.95);
+        border: 1px solid var(--line-strong);
+        border-radius: 11px;
+        padding: 10px 12px;
+        min-width: 260px;
+        max-width: 420px;
+        opacity: 0;
+        transform: translateY(9px);
+        pointer-events: none;
+        transition: opacity 160ms ease, transform 160ms ease;
+        box-shadow: var(--shadow);
+      }
+
+      #toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @keyframes reveal {
+        from {
+          width: 0;
+        }
+        to {
+          width: 100%;
+        }
+      }
+
+      @keyframes caret {
+        50% {
+          border-color: transparent;
+        }
+      }
+
+      @media (max-width: 980px) {
+        .auth-wrap,
+        .dash-layout,
+        .profile-layout {
           grid-template-columns: 1fr;
+        }
+
+        .stats {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .top-nav-inner {
+          padding: 10px 0;
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .stats {
+          grid-template-columns: 1fr;
+        }
+
+        #toast {
+          left: 10px;
+          right: 10px;
+          min-width: 0;
         }
       }
     </style>
   </head>
   <body>
-    <div class="wrap">
-      <section class="panel">
-        <h1>Usul MVP</h1>
-        <div class="muted">Solve problems. Build knowledge. Track mastery.</div>
-        <div id="authState" class="muted" style="margin-top: 8px">Not logged in.</div>
+    <nav class="top-nav">
+      <div class="top-nav-inner">
+        <div class="brand-mini">Usul</div>
+        <div class="nav-links">
+          <button class="nav-btn" data-nav="/">Home</button>
+          <button class="nav-btn" data-nav="/auth">Get Started</button>
+          <button class="nav-btn" data-nav="/dashboard">Dashboard</button>
+          <button class="nav-btn" data-nav="/profile">Profile</button>
+          <button class="nav-btn" id="logoutBtn">Logout</button>
+        </div>
+      </div>
+    </nav>
+
+    <main id="view-home" class="view">
+      <section class="hero container">
+        <div class="wordmark-wrap">
+          <h1 class="wordmark">USUL</h1>
+        </div>
+        <p class="hero-sub">A serious Islamic problem-solving platform for structured mastery, not passive quiz tapping.</p>
+        <div class="scroll-note">Scroll to continue</div>
       </section>
 
-      <section class="panel grid-2">
-        <div>
-          <h2>Register</h2>
+      <section id="about" class="about container">
+        <div id="aboutCard" class="about-card">
+          <h2>What is Usul?</h2>
+          <p>
+            Usul trains Islamic reasoning the same way LeetCode trains technical reasoning. You solve constrained, structured,
+            high-cognitive-load problems across Quran, Fiqh, Tafsir, Tajweed, and logic. Every solve updates streaks, skill
+            progression, and measurable mastery.
+          </p>
+          <div class="cta-row">
+            <button class="primary-btn" data-nav="/auth">Get Started</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <main id="view-auth" class="view hidden">
+      <section class="container auth-wrap">
+        <article class="card">
+          <h2>Create Account</h2>
+          <div class="muted">Create your profile to start solving.</div>
           <input id="regDisplay" placeholder="Display name" />
           <input id="regEmail" placeholder="Email" />
-          <input id="regPass" type="password" placeholder="Password" />
-          <button class="primary" id="registerBtn">Create account</button>
-        </div>
-        <div>
-          <h2>Login</h2>
+          <input id="regPass" type="password" placeholder="Password (min 8 chars)" />
+          <button class="primary-btn" id="registerBtn">Sign up</button>
+        </article>
+
+        <article class="card">
+          <h2>Sign In</h2>
+          <div class="muted">Continue your streak and progression.</div>
           <input id="loginEmail" placeholder="Email" />
           <input id="loginPass" type="password" placeholder="Password" />
-          <button class="primary" id="loginBtn">Login</button>
-        </div>
+          <button class="secondary-btn" id="loginBtn">Sign in</button>
+          <div id="authState" class="muted" style="margin-top: 12px">Not logged in.</div>
+        </article>
       </section>
+    </main>
 
-      <section class="panel grid-2">
-        <div>
-          <h2>Problem Filters</h2>
-          <select id="difficultyFilter">
-            <option value="">All difficulty</option>
-            <option value="easy">Easy</option>
-            <option value="medium">Medium</option>
-            <option value="hard">Hard</option>
-          </select>
-          <input id="tagFilter" placeholder="Tag (e.g. Fiqh)" />
-          <select id="statusFilter">
-            <option value="">Any status</option>
-            <option value="solved">Solved</option>
-            <option value="unsolved">Unsolved</option>
-          </select>
-          <button id="loadProblemsBtn">Load problems</button>
-          <div id="problemList" class="list"></div>
+    <main id="view-dashboard" class="view hidden">
+      <section class="container">
+        <div class="dash-head">
+          <div>
+            <h2 style="margin: 0">Dashboard</h2>
+            <div class="muted">Browse and solve structured problems.</div>
+          </div>
+          <button class="secondary-btn" data-nav="/profile">Go to Profile</button>
         </div>
 
-        <div>
-          <h2 id="problemTitle">Problem detail</h2>
-          <div id="problemMeta" class="muted">Select a problem to start.</div>
-          <pre id="problemBody"></pre>
+        <div class="dash-layout">
+          <aside class="panel">
+            <div class="panel-head">
+              <h3 style="margin: 0">Problems</h3>
+              <button class="secondary-btn" style="width: auto" id="loadProblemsBtn">Refresh</button>
+            </div>
 
-          <h3 style="margin-top: 12px">Submit Answer</h3>
-          <textarea id="answerInput" placeholder="Write your answer..."></textarea>
-          <button class="primary" id="submitBtn">Submit</button>
-          <div id="submitResult" class="muted"></div>
+            <select id="difficultyFilter">
+              <option value="">All difficulty</option>
+              <option value="easy">Easy</option>
+              <option value="medium">Medium</option>
+              <option value="hard">Hard</option>
+            </select>
+            <input id="tagFilter" placeholder="Tag (e.g. Fiqh)" />
+            <select id="statusFilter">
+              <option value="">Any status</option>
+              <option value="solved">Solved</option>
+              <option value="unsolved">Unsolved</option>
+            </select>
 
-          <h3 style="margin-top: 12px">Editorial</h3>
-          <button id="loadEditorialBtn">Load editorial (unlocked after solve)</button>
-          <pre id="editorialBox" class="muted"></pre>
+            <div id="problemList" class="problem-list"></div>
+          </aside>
 
-          <h3 style="margin-top: 12px">Recent Submissions</h3>
-          <button id="loadSubmissionsBtn">Refresh submissions</button>
-          <div id="submissionsBox" class="list"></div>
+          <section class="panel">
+            <h3 id="problemTitle" style="margin: 0">Problem detail</h3>
+            <div id="problemMeta" class="muted" style="margin: 6px 0 10px">Select a problem to start.</div>
+            <pre id="problemBody" class="mono">Pick a problem from the left panel to begin.</pre>
+
+            <h3 style="margin: 14px 0 8px">Submit Answer</h3>
+            <textarea id="answerInput" placeholder="Write your answer..."></textarea>
+            <button class="primary-btn" id="submitBtn">Submit answer</button>
+            <div id="submitResult" class="muted"></div>
+
+            <h3 style="margin: 14px 0 8px">Editorial</h3>
+            <button class="secondary-btn" id="loadEditorialBtn">Load editorial</button>
+            <pre id="editorialBox" class="mono muted" style="margin-top: 8px"></pre>
+
+            <div class="panel-head" style="margin-top: 14px">
+              <h3 style="margin: 0">Recent Submissions</h3>
+              <button class="secondary-btn" style="width: auto" id="loadSubmissionsBtn">Refresh</button>
+            </div>
+            <div id="submissionsBox" class="sub-list"></div>
+          </section>
         </div>
-      </section>
 
-      <section class="panel grid-3">
-        <div>
-          <h2>My Profile</h2>
-          <button id="loadProfileBtn">Load profile</button>
-          <pre id="profileBox" class="muted"></pre>
-        </div>
-        <div>
-          <h2>Heatmap (Last 30 days)</h2>
-          <button id="loadHeatmapBtn">Load heatmap</button>
-          <div id="heatmap" class="heatmap"></div>
-        </div>
-        <div>
-          <h2>Leaderboard</h2>
-          <button id="loadLeaderboardBtn">Load leaderboard</button>
+        <section class="panel" style="margin-bottom: 24px">
+          <div class="panel-head">
+            <h3 style="margin: 0">Leaderboard</h3>
+            <button class="secondary-btn" style="width: auto" id="loadLeaderboardBtn">Load</button>
+          </div>
           <table>
             <thead>
               <tr>
@@ -280,23 +611,87 @@
             </thead>
             <tbody id="leaderboardBody"></tbody>
           </table>
+        </section>
+      </section>
+    </main>
+
+    <main id="view-profile" class="view hidden">
+      <section class="container">
+        <div class="profile-head">
+          <div>
+            <h2 style="margin: 0">Profile</h2>
+            <div id="profileHeader" class="muted">Login required.</div>
+          </div>
+          <button class="secondary-btn" data-nav="/dashboard">Back to Dashboard</button>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="label">Solved</div>
+            <div id="statSolved" class="value">0</div>
+          </div>
+          <div class="stat">
+            <div class="label">Current Streak</div>
+            <div id="statStreak" class="value">0</div>
+          </div>
+          <div class="stat">
+            <div class="label">Rank Score</div>
+            <div id="statRankScore" class="value">0</div>
+          </div>
+          <div class="stat">
+            <div class="label">Global Rank</div>
+            <div id="statGlobalRank" class="value">-</div>
+          </div>
+        </div>
+
+        <div class="profile-layout" style="margin-bottom: 24px">
+          <article class="panel">
+            <div class="panel-head">
+              <h3 style="margin: 0">Heatmap (90 days)</h3>
+              <button class="secondary-btn" style="width: auto" id="loadHeatmapBtn">Load</button>
+            </div>
+            <div id="heatmap" class="heatmap" style="margin-top: 10px"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <h3 style="margin: 0">Badges</h3>
+              <button class="secondary-btn" style="width: auto" id="loadBadgesBtn">Load</button>
+            </div>
+            <div id="badgesList" class="badges-list"></div>
+          </article>
         </div>
       </section>
-    </div>
+    </main>
+
+    <div id="toast"></div>
 
     <script>
       const API = "/api/v1";
+      const VALID_ROUTES = new Set(["/", "/auth", "/dashboard", "/profile"]);
+      const views = {
+        "/": document.getElementById("view-home"),
+        "/auth": document.getElementById("view-auth"),
+        "/dashboard": document.getElementById("view-dashboard"),
+        "/profile": document.getElementById("view-profile"),
+      };
+
       let token = localStorage.getItem("usul_token") || "";
       let me = JSON.parse(localStorage.getItem("usul_user") || "null");
       let currentProblemSlug = "";
+      let toastTimeout;
 
       function authHeaders() {
         return token ? { Authorization: `Bearer ${token}` } : {};
       }
 
-      function setAuthState() {
-        const el = document.getElementById("authState");
-        el.textContent = me ? `Logged in as ${me.display_name} (@${me.handle})` : "Not logged in.";
+      function showToast(message, isError = true) {
+        const toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.style.borderColor = isError ? "rgba(255, 124, 142, 0.6)" : "rgba(67, 197, 167, 0.6)";
+        toast.classList.add("show");
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => toast.classList.remove("show"), 3200);
       }
 
       function extractErrorMessage(data) {
@@ -315,10 +710,58 @@
 
       async function parseResponse(res) {
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          throw new Error(extractErrorMessage(data));
-        }
+        if (!res.ok) throw new Error(extractErrorMessage(data));
         return data;
+      }
+
+      function setAuthState() {
+        const el = document.getElementById("authState");
+        if (!el) return;
+        el.textContent = me ? `Signed in as ${me.display_name} (@${me.handle})` : "Not logged in.";
+      }
+
+      function routePath(pathname) {
+        return VALID_ROUTES.has(pathname) ? pathname : "/";
+      }
+
+      function navigate(path, replace = false) {
+        const target = routePath(path);
+        if (replace) history.replaceState({}, "", target);
+        else history.pushState({}, "", target);
+        renderRoute();
+      }
+
+      function showView(path) {
+        Object.entries(views).forEach(([key, node]) => {
+          node.classList.toggle("hidden", key !== path);
+        });
+      }
+
+      function ensureAuthFor(path) {
+        if ((path === "/dashboard" || path === "/profile") && !me) {
+          showToast("Please sign in first.");
+          navigate("/auth", true);
+          return false;
+        }
+        return true;
+      }
+
+      async function renderRoute() {
+        const path = routePath(window.location.pathname);
+        if (!ensureAuthFor(path)) return;
+        showView(path);
+        setAuthState();
+
+        if (path === "/dashboard") {
+          await runSilently(loadProblems);
+          await runSilently(loadLeaderboard);
+        }
+
+        if (path === "/profile") {
+          await runSilently(loadProfile);
+          await runSilently(loadHeatmap);
+          await runSilently(loadBadges);
+        }
       }
 
       async function register() {
@@ -338,6 +781,8 @@
         localStorage.setItem("usul_token", token);
         localStorage.setItem("usul_user", JSON.stringify(me));
         setAuthState();
+        showToast("Account created.", false);
+        navigate("/dashboard");
       }
 
       async function login() {
@@ -356,6 +801,25 @@
         localStorage.setItem("usul_token", token);
         localStorage.setItem("usul_user", JSON.stringify(me));
         setAuthState();
+        showToast("Signed in.", false);
+        navigate("/dashboard");
+      }
+
+      function logout() {
+        token = "";
+        me = null;
+        currentProblemSlug = "";
+        localStorage.removeItem("usul_token");
+        localStorage.removeItem("usul_user");
+        setAuthState();
+        showToast("Signed out.", false);
+        navigate("/");
+      }
+
+      function diffLabel(diff) {
+        if (diff === "hard") return "HARD";
+        if (diff === "medium") return "MED";
+        return "EASY";
       }
 
       async function loadProblems() {
@@ -368,9 +832,7 @@
         if (tag) q.set("tag", tag);
         if (status) q.set("status", status);
 
-        const res = await fetch(`${API}/problems?${q.toString()}`, {
-          headers: { ...authHeaders() },
-        });
+        const res = await fetch(`${API}/problems?${q.toString()}`, { headers: { ...authHeaders() } });
         const data = await parseResponse(res);
 
         const list = document.getElementById("problemList");
@@ -381,8 +843,8 @@
           item.className = "problem-item";
           item.innerHTML = `
             <strong>${p.title}</strong>
-            <div class="meta">${p.difficulty.toUpperCase()} | ${p.tags.join(", ")} | ${p.solved ? "Solved" : "Unsolved"}</div>
-            <button data-slug="${p.slug}">Open</button>
+            <div class="muted">${diffLabel(p.difficulty)} | ${p.tags.join(", ")} | ${p.solved ? "Solved" : "Unsolved"}</div>
+            <button class="secondary-btn" data-slug="${p.slug}" style="margin-top:8px">Open</button>
           `;
           item.querySelector("button").addEventListener("click", () => openProblem(p.slug));
           list.appendChild(item);
@@ -409,6 +871,8 @@
           "Output:",
           p.output_format,
         ].join("\n");
+
+        document.getElementById("submitResult").className = "muted";
         document.getElementById("submitResult").textContent = "";
         document.getElementById("editorialBox").textContent = "";
         document.getElementById("submissionsBox").innerHTML = "";
@@ -438,17 +902,33 @@
 
       async function loadSubmissions() {
         if (!currentProblemSlug) throw new Error("Open a problem first.");
-        const res = await fetch(`${API}/problems/${currentProblemSlug}/submissions?limit=10`, {
-          headers: { ...authHeaders() },
-        });
+        const res = await fetch(`${API}/problems/${currentProblemSlug}/submissions?limit=10`, { headers: { ...authHeaders() } });
         const data = await parseResponse(res);
+
         const box = document.getElementById("submissionsBox");
         box.innerHTML = "";
         for (const s of data) {
           const item = document.createElement("div");
-          item.className = "problem-item";
-          item.innerHTML = `<div class="meta">${s.submitted_at}</div><strong>${s.status}</strong><div>${s.feedback}</div>`;
+          item.className = "sub-item";
+          item.innerHTML = `
+            <div class="muted" style="font-size:0.82rem">${s.submitted_at}</div>
+            <strong>${s.status.toUpperCase()}</strong>
+            <div class="muted">${s.feedback}</div>
+          `;
           box.appendChild(item);
+        }
+      }
+
+      async function loadLeaderboard() {
+        const res = await fetch(`${API}/leaderboard?period=all&limit=20`, { headers: { ...authHeaders() } });
+        const data = await parseResponse(res);
+        const body = document.getElementById("leaderboardBody");
+        body.innerHTML = "";
+
+        for (const row of data) {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td>${row.rank}</td><td>@${row.handle}</td><td>${row.rank_score}</td><td>${row.solved_total}</td>`;
+          body.appendChild(tr);
         }
       }
 
@@ -456,13 +936,19 @@
         if (!me) throw new Error("Login required.");
         const res = await fetch(`${API}/users/${me.handle}`, { headers: { ...authHeaders() } });
         const data = await parseResponse(res);
-        document.getElementById("profileBox").textContent = JSON.stringify(data, null, 2);
+
+        document.getElementById("profileHeader").textContent = `${data.display_name} (@${data.handle})`;
+        document.getElementById("statSolved").textContent = data.solved_total;
+        document.getElementById("statStreak").textContent = data.current_streak;
+        document.getElementById("statRankScore").textContent = data.rank_score;
+        document.getElementById("statGlobalRank").textContent = `#${data.global_rank}`;
       }
 
       async function loadHeatmap() {
         if (!me) throw new Error("Login required.");
-        const res = await fetch(`${API}/users/${me.handle}/heatmap?days=30`, { headers: { ...authHeaders() } });
+        const res = await fetch(`${API}/users/${me.handle}/heatmap?days=90`, { headers: { ...authHeaders() } });
         const data = await parseResponse(res);
+
         const box = document.getElementById("heatmap");
         box.innerHTML = "";
 
@@ -479,42 +965,95 @@
         }
       }
 
-      async function loadLeaderboard() {
-        const res = await fetch(`${API}/leaderboard?period=all&limit=20`, { headers: { ...authHeaders() } });
+      async function loadBadges() {
+        if (!me) throw new Error("Login required.");
+        const res = await fetch(`${API}/users/${me.handle}/badges`, { headers: { ...authHeaders() } });
         const data = await parseResponse(res);
-        const body = document.getElementById("leaderboardBody");
-        body.innerHTML = "";
-        for (const row of data) {
-          const tr = document.createElement("tr");
-          tr.innerHTML = `<td>${row.rank}</td><td>@${row.handle}</td><td>${row.rank_score}</td><td>${row.solved_total}</td>`;
-          body.appendChild(tr);
+
+        const box = document.getElementById("badgesList");
+        box.innerHTML = "";
+
+        if (!data.length) {
+          box.innerHTML = '<div class="muted">No badges yet. Keep solving.</div>';
+          return;
+        }
+
+        for (const badge of data) {
+          const item = document.createElement("div");
+          item.className = "badge-item";
+          item.innerHTML = `<strong>${badge.name}</strong><div class="muted">${badge.description}</div>`;
+          box.appendChild(item);
         }
       }
 
-      function wire() {
+      function initScrollReveal() {
+        const aboutCard = document.getElementById("aboutCard");
+        if (!aboutCard) return;
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                aboutCard.classList.add("show");
+                observer.disconnect();
+                return;
+              }
+            }
+          },
+          { threshold: 0.22 }
+        );
+
+        observer.observe(aboutCard);
+      }
+
+      function bindNavigation() {
+        document.querySelectorAll("[data-nav]").forEach((node) => {
+          node.addEventListener("click", () => {
+            const path = node.getAttribute("data-nav");
+            navigate(path);
+          });
+        });
+
+        window.addEventListener("popstate", () => {
+          renderRoute();
+        });
+      }
+
+      function wireActions() {
         document.getElementById("registerBtn").addEventListener("click", () => run(register));
         document.getElementById("loginBtn").addEventListener("click", () => run(login));
+        document.getElementById("logoutBtn").addEventListener("click", logout);
+
         document.getElementById("loadProblemsBtn").addEventListener("click", () => run(loadProblems));
         document.getElementById("submitBtn").addEventListener("click", () => run(submitAnswer));
         document.getElementById("loadEditorialBtn").addEventListener("click", () => run(loadEditorial));
         document.getElementById("loadSubmissionsBtn").addEventListener("click", () => run(loadSubmissions));
-        document.getElementById("loadProfileBtn").addEventListener("click", () => run(loadProfile));
-        document.getElementById("loadHeatmapBtn").addEventListener("click", () => run(loadHeatmap));
         document.getElementById("loadLeaderboardBtn").addEventListener("click", () => run(loadLeaderboard));
+
+        document.getElementById("loadHeatmapBtn").addEventListener("click", () => run(loadHeatmap));
+        document.getElementById("loadBadgesBtn").addEventListener("click", () => run(loadBadges));
       }
 
-      async function run(fn) {
+      async function run(task) {
         try {
-          await fn();
+          await task();
         } catch (err) {
-          alert(err.message || String(err));
+          showToast(err.message || String(err), true);
         }
       }
 
-      setAuthState();
-      wire();
-      run(loadProblems);
-      run(loadLeaderboard);
+      async function runSilently(task) {
+        try {
+          await task();
+        } catch (_) {
+          // avoid route rendering failures
+        }
+      }
+
+      bindNavigation();
+      wireActions();
+      initScrollReveal();
+      renderRoute();
     </script>
   </body>
 </html>
