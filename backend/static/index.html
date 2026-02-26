@@ -974,6 +974,19 @@
         toastTimeout = setTimeout(() => toast.classList.remove("show"), 3200);
       }
 
+      function hasSession() {
+        return Boolean(token && me);
+      }
+
+      function clearSession() {
+        token = "";
+        me = null;
+        currentProblemSlug = "";
+        problemNumberMap = new Map();
+        localStorage.removeItem("usul_token");
+        localStorage.removeItem("usul_user");
+      }
+
       function extractErrorMessage(data) {
         if (!data) return "Request failed";
         if (typeof data.detail === "string") return data.detail;
@@ -990,13 +1003,25 @@
 
       async function parseResponse(res) {
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(extractErrorMessage(data));
+        if (!res.ok) {
+          if (res.status === 401) {
+            const message = extractErrorMessage(data);
+            clearSession();
+            setAuthState();
+            if (window.location.pathname !== "/auth") {
+              showToast("Session expired or invalid. Please sign in again.");
+              navigate("/auth", true);
+            }
+            throw new Error(message);
+          }
+          throw new Error(extractErrorMessage(data));
+        }
         return data;
       }
 
       function setAuthState() {
         const el = document.getElementById("authState");
-        if (el) el.textContent = me ? `Signed in as ${me.display_name} (@${me.handle})` : "Not logged in.";
+        if (el) el.textContent = hasSession() ? `Signed in as ${me.display_name} (@${me.handle})` : "Not logged in.";
       }
 
       function resolveRoute(pathname) {
@@ -1030,7 +1055,7 @@
       }
 
       function ensureAuthFor(routeType) {
-        if ((routeType === "/dashboard" || routeType === "/question" || routeType === "/profile") && !me) {
+        if ((routeType === "/dashboard" || routeType === "/question" || routeType === "/profile") && !hasSession()) {
           showToast("Please sign in first.");
           navigate("/auth", true);
           return false;
@@ -1107,12 +1132,7 @@
       }
 
       function logout() {
-        token = "";
-        me = null;
-        currentProblemSlug = "";
-        problemNumberMap = new Map();
-        localStorage.removeItem("usul_token");
-        localStorage.removeItem("usul_user");
+        clearSession();
         setAuthState();
         showToast("Signed out.", false);
         navigate("/");

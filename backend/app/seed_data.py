@@ -27,6 +27,25 @@ BADGES = [
 
 SAMPLE_PROBLEMS = [
     {
+        "slug": "basmala-opening",
+        "title": "Complete the Basmala",
+        "difficulty": "easy",
+        "tags": ["Quran", "Arabic"],
+        "description_markdown": "Write the full basmala in simple transliteration.",
+        "constraints_markdown": "Use lowercase transliteration. Spaces are allowed.",
+        "input_format": "Single line text",
+        "output_format": "Exact phrase",
+        "validation_type": "exact",
+        "validator_config": {
+            "accepted_answers": [
+                "bismillah ir rahman ir rahim",
+                "bismillahir rahmanir rahim",
+            ],
+            "strip_punctuation": True,
+        },
+        "editorial_markdown": "This is a baseline exact-match problem to confirm the submission flow is working end-to-end.",
+    },
+    {
         "slug": "sabr-ayah-match",
         "title": "Find the Patience Ayah",
         "difficulty": "easy",
@@ -131,11 +150,39 @@ def seed_database(db: Session) -> None:
 
     db.commit()
 
-    if db.query(Problem).count() > 0:
+    tags = {tag.name: tag for tag in db.query(Tag).all()}
+
+    # Always upsert explicit sample problems so new curated questions backfill into existing DBs.
+    for item in SAMPLE_PROBLEMS:
+        existing = db.query(Problem).filter(Problem.slug == item["slug"]).first()
+        if existing:
+            continue
+
+        problem = Problem(
+            id=str(uuid.uuid4()),
+            slug=item["slug"],
+            title=item["title"],
+            difficulty=item["difficulty"],
+            description_markdown=item["description_markdown"],
+            constraints_markdown=item["constraints_markdown"],
+            input_format=item["input_format"],
+            output_format=item["output_format"],
+            validation_type=item["validation_type"],
+            validator_config=item["validator_config"],
+            editorial_markdown=item["editorial_markdown"],
+            review_status="published",
+            is_published=True,
+        )
+        for tag_name in item["tags"]:
+            problem.tags.append(tags[tag_name])
+        db.add(problem)
+
+    db.commit()
+
+    if db.query(Problem).count() > len(SAMPLE_PROBLEMS):
         return
 
-    tags = {tag.name: tag for tag in db.query(Tag).all()}
-    problems = SAMPLE_PROBLEMS + _generate_extra_problems(len(SAMPLE_PROBLEMS))
+    problems = _generate_extra_problems(len(SAMPLE_PROBLEMS))
 
     for item in problems:
         problem = Problem(
